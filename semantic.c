@@ -47,8 +47,8 @@ static Simbolo *declarar(const NoAST *no, CategoriaSimbolo categoria, int tamanh
 }
 
 /*
- * Exige que uma expressão produza um inteiro.
-/
+  Exige que uma expressão produza um inteiro.
+*/
 static void exigir_inteiro(const NoAST *expr, TipoDado tipo)
 {
     if (tipo == VOID)
