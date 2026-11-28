@@ -72,9 +72,6 @@ Simbolo *declare_sym(const char *nome, CategoriaSimbolo categoria, TipoDado tipo
 /* Registra o tipo de um parâmetro na entrada de uma função na Tabela de Símbolos */
 void adicionar_param_simbolo(Simbolo *func, TipoDado tipo_param);
 
-/* Percorre a AST registrando todas as declarações e escopos na Tabela de Símbolos */
-void popular_tabela_simbolos(NoAST *raiz);
-
 /* Imprime a Tabela de Símbolos completa formatada */
 void imprimir_tabela_simbolos(void);
 

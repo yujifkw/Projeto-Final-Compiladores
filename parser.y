@@ -7,6 +7,7 @@
 #include <string.h>
 
 #include "ast.h"
+#include "semantic.h"
 #include "symtab.h"
 
 int yylex(void);
@@ -484,14 +485,18 @@ void yyerror(const char *msg)
 int main(int argc, char **argv)
 {
     int resultado;
+    int explicar = (argc == 3 && strcmp(argv[1], "-d") == 0);
 
-    if (argc != 2) {
-        fprintf(stderr, "Uso: %s arquivo.cm\n", argv[0]);
+    int so_flag = (argc == 2 && strcmp(argv[1], "-d") == 0); /* "-d" sem arquivo */
+
+    if ((argc != 2 && !explicar) || so_flag) {
+        fprintf(stderr, "Uso: %s [-d] arquivo.cm\n", argv[0]);
         return 1;
     }
-    yyin = fopen(argv[1], "r");
+    const char *caminho = argv[argc - 1];
+    yyin = fopen(caminho, "r");
     if (yyin == NULL) {
-        fprintf(stderr, "Nao foi possivel abrir \"%s\".\n", argv[1]);
+        fprintf(stderr, "Nao foi possivel abrir \"%s\".\n", caminho);
         return 1;
     }
 
@@ -504,7 +509,13 @@ int main(int argc, char **argv)
         return 1;
     }
 
-    popular_tabela_simbolos(raiz_ast);
+    int erros_semanticos = analisar_semantica(raiz_ast, explicar);
+    if (erros_semanticos > 0) {
+        printf("\nCompilacao interrompida: %d erro(s) semantico(s).\n", erros_semanticos);
+        liberar_tabela_simbolos();
+        liberar_ast(raiz_ast);
+        return 1;
+    }
     imprimir_tabela_simbolos();
 
     printf("\n================================================================================\n");

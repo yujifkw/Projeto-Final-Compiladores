@@ -1,5 +1,5 @@
 # ============================================================================
-# Makefile do compilador C- (Scanner, Parser e AST)
+# Makefile do compilador C- (Scanner, Parser, AST e Semantico)
 #   make         gera o executável "cminus" (no MinGW: mingw32-make)
 #   make clean   apaga os arquivos gerados
 # ============================================================================
@@ -22,12 +22,12 @@ else
     BISON = bison
 endif
 
-OBJS = parser.tab.o lex.yy.o ast.o symtab.o
+OBJS = parser.tab.o lex.yy.o ast.o symtab.o semantic.o
 
 cminus: $(OBJS)
 	$(CC) $(CFLAGS) -o $@ $(OBJS)
 
-parser.tab.c parser.tab.h: parser.y ast.h symtab.h
+parser.tab.c parser.tab.h: parser.y ast.h symtab.h semantic.h
 	$(BISON) -d -o parser.tab.c parser.y
 
 lex.yy.c: scanner.l parser.tab.h ast.h
@@ -43,6 +43,9 @@ ast.o: ast.c ast.h
 	$(CC) $(CFLAGS) -c -o $@ $<
 
 symtab.o: symtab.c symtab.h ast.h
+	$(CC) $(CFLAGS) -c -o $@ $<
+
+semantic.o: semantic.c semantic.h symtab.h ast.h
 	$(CC) $(CFLAGS) -c -o $@ $<
 
 clean:
