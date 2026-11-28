@@ -1,0 +1,20 @@
+/* Teste de erros semanticos em C- */
+int v[10];
+
+void nada(void)
+{
+    return;
+}
+
+void main(void)
+{
+    int x;
+    int x;
+    void z;
+    y = 1;
+    x = v + 1;
+    x = nada();
+    output(1, 2);
+    x[0] = input();
+    return 0;
+}

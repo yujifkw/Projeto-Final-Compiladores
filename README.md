@@ -11,7 +11,7 @@ Compilador desenvolvido em **C** utilizando **Flex** e **Bison** para a linguage
 | **1. Analisador Léxico (Scanner)** | Concluído | `scanner.l` |
 | **2. Analisador Sintático (Parser) + AST** | Concluído | `parser.y`, `ast.h`, `ast.c` |
 | **3. Tabela de Símbolos** | Concluído | `symtab.h`, `symtab.c` |
-| **4. Analisador Semântico** | Pendente | — |
+| **4. Analisador Semântico** | Concluído | `semantic.h`, `semantic.c` |
 | **5. Código Intermediário (3 Endereços)** | Pendente | — |
 
 ---
@@ -22,8 +22,9 @@ Compilador desenvolvido em **C** utilizando **Flex** e **Bison** para a linguage
 - `parser.y` — Analisador sintático em Bison com recuperação de erros (`error ;`), construção da AST e função `main`.
 - `ast.h` / `ast.c` — Estrutura `NoAST`, criação e encadeamento de nós, impressão textual indentada, exportação para Graphviz (`ast.dot`) e liberação de memória.
 - `symtab.h` / `symtab.c` — Tabela de Símbolos com pilha de escopos (`enter_scope` / `leave_scope`), histórico completo para exibição, funções pré-definidas `input()` e `output()` e impressão formatada.
+- `semantic.h` / `semantic.c` — Analisador semântico: percorre a AST uma vez, preenche a Tabela de Símbolos, verifica as regras de escopo e tipos e anota o tipo de cada expressão.
 - `Makefile` — Script de compilação compatível com Linux (`make`) e Windows (`mingw32-make` + WinFlexBison).
-- `tests/` — Programas de exemplo e testes em C− (`gcd.cm`, `sort.cm`, `erro_lexico.cm`, `erro_sintatico.cm`).
+- `tests/` — Programas de exemplo e testes em C− (`gcd.cm`, `sort.cm`, `erro_lexico.cm`, `erro_sintatico.cm`, `erro_semantico.cm`, `erro_main.cm`).
 
 ---
 
@@ -41,6 +42,7 @@ Compilador desenvolvido em **C** utilizando **Flex** e **Bison** para a linguage
 ```bash
 make
 ./cminus tests/gcd.cm
+./cminus -d tests/erro_semantico.cm   # -d mostra o motivo de cada erro semântico
 ```
 
 ### Windows (PowerShell / MinGW)
@@ -59,7 +61,7 @@ mingw32-make clean  # Windows
 
 ## Saídas e Tratamento de Erros
 
-Quando a análise léxica e sintática é concluída sem erros, o compilador exibe e gera:
+Quando as análises léxica, sintática e semântica são concluídas sem erros, o compilador exibe e gera:
 1. **Tabela de Símbolos** completa no terminal (incluindo `input`, `output` e todos os escopos globais, de função e blocos internos).
 2. **Árvore Sintática Abstrata (AST)** em formato textual indentado no terminal.
 3. **Arquivo `ast.dot`** no formato Graphviz para visualização gráfica da AST.
@@ -73,6 +75,23 @@ Em caso de erro, as mensagens seguem o padrão especificado:
   ```text
   ERRO SINTATICO: token inesperado "token", esperado "token" - LINHA: X
   ```
+- **Erro Semântico** (a análise continua para reportar todos; tabela e AST não são impressas):
+  ```text
+  ERRO SEMANTICO: identificador "id" - LINHA: X
+  ```
+
+---
+
+## Regras Semânticas Verificadas
+
+- Identificador usado sem declaração anterior.
+- Declaração duplicada no mesmo escopo (parâmetros e locais da função compartilham o escopo).
+- `void` em variável ou parâmetro; vetor de tamanho zero.
+- Operandos, índices, condições, atribuições e retornos precisam ser `int`.
+- Uso coerente de variável, vetor e função.
+- Número e tipo dos argumentos, incluindo `input()` e `output(int)`.
+- `return` compatível com o tipo da função; função `int` precisa ter ao menos um `return` (não há análise de todos os caminhos).
+- A última declaração deve ser `void main(void)`.
 
 ---
 
@@ -84,3 +103,5 @@ Em caso de erro, as mensagens seguem o padrão especificado:
 | `tests/sort.cm` | Ordenação por seleção com vetores e blocos aninhados (Louden, Apêndice A.3) |
 | `tests/erro_lexico.cm` | Teste de detecção de caractere inválido e interrupção imediata |
 | `tests/erro_sintatico.cm` | Teste de detecção de erro sintático e recuperação |
+| `tests/erro_semantico.cm` | Um erro de cada categoria semântica principal |
+| `tests/erro_main.cm` | `main` fora da última posição |
