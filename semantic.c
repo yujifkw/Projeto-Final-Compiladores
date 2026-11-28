@@ -1,5 +1,5 @@
 /*
- * semantic.c - Analisador semântico da linguagem C
+ * semantic.c - Analisador semântico da linguagem C-
  *
  * A AST é percorrida na ordem do código-fonte:
  *   - declarações entram na Tabela de Símbolos (em pré-ordem);
@@ -31,7 +31,8 @@ static void analisar_lista_comandos(NoAST *no, Contexto *ctx);
 static void erro_semantico(const char *id, int linha, const char *motivo)
 {
     num_erros++;
-    printf("ERRO SEMANTICO: identificador \"%s\" - LINHA: %d\n", id, linha);
+    /* Nós OP, ATRIB e CONST não têm nome: evita passar NULL ao printf */
+    printf("ERRO SEMANTICO: identificador \"%s\" - LINHA: %d\n", id ? id : "?", linha);
     if (mostrar_motivo)
         printf("    motivo: %s\n", motivo);
 }
@@ -112,7 +113,7 @@ static TipoDado analisar_atribuicao(NoAST *no)
         return ERRO;
     }
     exigir_inteiro(no->filho[1], origem);
-    return destino; 
+    return (destino == INT && origem == INT) ? INT : ERRO;
 }
 
 static TipoDado analisar_operacao(NoAST *no)

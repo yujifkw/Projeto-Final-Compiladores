@@ -49,6 +49,7 @@ make
 ```powershell
 mingw32-make
 .\cminus.exe tests\gcd.cm
+.\cminus.exe -d tests\erro_semantico.cm   # -d mostra o motivo de cada erro semântico
 ```
 
 Para remover os arquivos gerados pela compilação (`.o`, `parser.tab.c`, `parser.tab.h`, `lex.yy.c`, `ast.dot` e executável):

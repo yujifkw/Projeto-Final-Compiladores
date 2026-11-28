@@ -487,7 +487,9 @@ int main(int argc, char **argv)
     int resultado;
     int explicar = (argc == 3 && strcmp(argv[1], "-d") == 0);
 
-    if (argc != 2 && !explicar) {
+    int so_flag = (argc == 2 && strcmp(argv[1], "-d") == 0); /* "-d" sem arquivo */
+
+    if ((argc != 2 && !explicar) || so_flag) {
         fprintf(stderr, "Uso: %s [-d] arquivo.cm\n", argv[0]);
         return 1;
     }

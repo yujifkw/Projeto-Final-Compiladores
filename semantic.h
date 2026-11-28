@@ -10,7 +10,7 @@
  * Percorre a AST uma única vez: preenche a Tabela de Símbolos, verifica as
  * regras semânticas e anota o tipo_dado de cada nó de expressão.
  *
- * se diferente de zero, imprime o motivo abaixo de cada erro.
+ * explicar: se diferente de zero, imprime o motivo abaixo de cada erro.
  * Retorna a quantidade de erros semânticos encontrados.
  */
 int analisar_semantica(NoAST *raiz, int explicar);
