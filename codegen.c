@@ -11,6 +11,7 @@
  *   param x   t4 = call f, 1   return t4   sub-rotinas
  */
 #include <stdio.h>
+#include <stdlib.h>
 #include <stdarg.h>
 
 #include "codegen.h"
@@ -95,12 +96,28 @@ static void gerar_chamada(NoAST *no, char *res)
 {
     int num_args = 0;
 
-    /* Cada argumento é calculado e empilhado com "param", da esquerda para a direita */
-    for (NoAST *arg = no->filho[0]; arg != NULL; arg = arg->prox) {
-        char valor[TAM_OPERANDO];
-        gerar_expressao(arg, valor);
-        emitir("param %s", valor);
+    for (NoAST *arg = no->filho[0]; arg != NULL; arg = arg->prox)
         num_args++;
+
+    if (num_args > 0) {
+        char (*valores)[TAM_OPERANDO] = malloc((size_t)num_args * sizeof(*valores));
+        if (valores == NULL) {
+            fprintf(stderr, "Erro fatal: falha de alocacao na geracao de codigo.\n");
+            exit(EXIT_FAILURE);
+        }
+
+        /* Primeiro avalia todos os argumentos (evita intercalar params em chamadas aninhadas) */
+        int i = 0;
+        for (NoAST *arg = no->filho[0]; arg != NULL; arg = arg->prox) {
+            gerar_expressao(arg, valores[i]);
+            i++;
+        }
+
+        /* Depois emite todos os "param" em sequencia, colados no "call" */
+        for (i = 0; i < num_args; i++)
+            emitir("param %s", valores[i]);
+
+        free(valores);
     }
 
     if (no->tipo_dado == VOID) {
@@ -259,11 +276,9 @@ static void gerar_comando(NoAST *no)
 
 static void gerar_funcao(NoAST *no)
 {
-    char rotulo[TAM_OPERANDO];
     NoAST *ultimo = no->filho[1]->filho[1]; /* primeiro comando do corpo */
 
-    snprintf(rotulo, sizeof(rotulo), "L_%s", no->nome);
-    emitir_rotulo(rotulo);
+    emitir_rotulo(no->nome);
 
     gerar_comando(no->filho[1]); /* corpo da função (um BLOCO) */
 
