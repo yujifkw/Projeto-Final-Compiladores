@@ -12,7 +12,7 @@ Compilador desenvolvido em **C** utilizando **Flex** e **Bison** para a linguage
 | **2. Analisador Sintático (Parser) + AST** | Concluído | `parser.y`, `ast.h`, `ast.c` |
 | **3. Tabela de Símbolos** | Concluído | `symtab.h`, `symtab.c` |
 | **4. Analisador Semântico** | Concluído | `semantic.h`, `semantic.c` |
-| **5. Código Intermediário (3 Endereços)** | Pendente | — |
+| **5. Código Intermediário (3 Endereços)** | Concluído | `codegen.h`, `codegen.c` |
 
 ---
 
@@ -23,6 +23,7 @@ Compilador desenvolvido em **C** utilizando **Flex** e **Bison** para a linguage
 - `ast.h` / `ast.c` — Estrutura `NoAST`, criação e encadeamento de nós, impressão textual indentada, exportação para Graphviz (`ast.dot`) e liberação de memória.
 - `symtab.h` / `symtab.c` — Tabela de Símbolos com pilha de escopos (`enter_scope` / `leave_scope`), histórico completo para exibição, funções pré-definidas `input()` e `output()` e impressão formatada.
 - `semantic.h` / `semantic.c` — Analisador semântico: percorre a AST uma vez, preenche a Tabela de Símbolos, verifica as regras de escopo e tipos e anota o tipo de cada expressão.
+- `codegen.h` / `codegen.c` — Gerador de código intermediário: lineariza a AST em código de três endereços (temporários `t1, t2...`, rótulos `_L1, _L2...`, `ifFalse`/`goto`, `param`/`call`/`return` e acesso a vetores com deslocamento em bytes).
 - `Makefile` — Script de compilação compatível com Linux (`make`) e Windows (`mingw32-make` + WinFlexBison).
 - `tests/` — Programas de exemplo e testes em C− (`gcd.cm`, `sort.cm`, `erro_lexico.cm`, `erro_sintatico.cm`, `erro_semantico.cm`, `erro_main.cm`).
 
@@ -52,7 +53,7 @@ mingw32-make
 .\cminus.exe -d tests\erro_semantico.cm   # -d mostra o motivo de cada erro semântico
 ```
 
-Para remover os arquivos gerados pela compilação (`.o`, `parser.tab.c`, `parser.tab.h`, `lex.yy.c`, `ast.dot` e executável):
+Para remover os arquivos gerados pela compilação (`.o`, `parser.tab.c`, `parser.tab.h`, `lex.yy.c`, `ast.dot`, `codigo.tac` e executável):
 ```bash
 make clean          # Linux
 mingw32-make clean  # Windows
@@ -66,6 +67,7 @@ Quando as análises léxica, sintática e semântica são concluídas sem erros,
 1. **Tabela de Símbolos** completa no terminal (incluindo `input`, `output` e todos os escopos globais, de função e blocos internos).
 2. **Árvore Sintática Abstrata (AST)** em formato textual indentado no terminal.
 3. **Arquivo `ast.dot`** no formato Graphviz para visualização gráfica da AST.
+4. **Código Intermediário** em três endereços no terminal e no arquivo `codigo.tac`.
 
 Em caso de erro, as mensagens seguem o padrão especificado:
 - **Erro Léxico** (interrompe imediatamente a compilação):

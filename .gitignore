@@ -6,3 +6,4 @@ lex.yy.c
 cminus
 cminus.exe
 ast.dot
+codigo.tac

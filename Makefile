@@ -1,5 +1,5 @@
 # ============================================================================
-# Makefile do compilador C- (Scanner, Parser, AST e Semantico)
+# Makefile do compilador C- (Scanner, Parser, AST, Semantico e Codigo Intermediario)
 #   make         gera o executável "cminus" (no MinGW: mingw32-make)
 #   make clean   apaga os arquivos gerados
 # ============================================================================
@@ -22,12 +22,12 @@ else
     BISON = bison
 endif
 
-OBJS = parser.tab.o lex.yy.o ast.o symtab.o semantic.o
+OBJS = parser.tab.o lex.yy.o ast.o symtab.o semantic.o codegen.o
 
 cminus: $(OBJS)
 	$(CC) $(CFLAGS) -o $@ $(OBJS)
 
-parser.tab.c parser.tab.h: parser.y ast.h symtab.h semantic.h
+parser.tab.c parser.tab.h: parser.y ast.h symtab.h semantic.h codegen.h
 	$(BISON) -d -o parser.tab.c parser.y
 
 lex.yy.c: scanner.l parser.tab.h ast.h
@@ -48,11 +48,14 @@ symtab.o: symtab.c symtab.h ast.h
 semantic.o: semantic.c semantic.h symtab.h ast.h
 	$(CC) $(CFLAGS) -c -o $@ $<
 
+codegen.o: codegen.c codegen.h ast.h
+	$(CC) $(CFLAGS) -c -o $@ $<
+
 clean:
 ifeq ($(OS),Windows_NT)
-	-del /Q cminus.exe *.o parser.tab.c parser.tab.h lex.yy.c ast.dot 2>NUL
+	-del /Q cminus.exe *.o parser.tab.c parser.tab.h lex.yy.c ast.dot codigo.tac 2>NUL
 else
-	rm -f cminus cminus.exe *.o parser.tab.c parser.tab.h lex.yy.c ast.dot
+	rm -f cminus cminus.exe *.o parser.tab.c parser.tab.h lex.yy.c ast.dot codigo.tac
 endif
 
 .PHONY: clean
