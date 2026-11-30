@@ -27,6 +27,7 @@ Compilador desenvolvido em **C** utilizando **Flex** e **Bison** para a linguage
 - `codegen.h` / `codegen.c` — Gerador de código intermediário: lineariza a AST em código de três endereços (temporários `t1, t2...`, rótulos `_L1, _L2...`, `ifFalse`/`goto`, `param`/`call`/`return` e acesso a vetores com deslocamento em bytes).
 - `main.c` — Programa principal: lê os argumentos (`-d` e o arquivo `.cm`), chama o parser, o analisador semântico e o gerador de código, imprime a tabela de símbolos, a AST e o código intermediário e grava `ast.dot` e `codigo.tac`.
 - `Makefile` — Script de compilação compatível com Linux (`make`) e Windows (`mingw32-make` + WinFlexBison).
+- `tests/` — Programas de exemplo e testes em C− (`gcd.cm`, `sort.cm`, `erro_lexico.cm`, `erro_sintatico.cm`, `erro_semantico.cm`, `erro_main.cm`).
 
 ---
 
@@ -43,15 +44,15 @@ Compilador desenvolvido em **C** utilizando **Flex** e **Bison** para a linguage
 ### Linux / WSL
 ```bash
 make
-./cminus arquivo.cm
-./cminus -d arquivo.cm   # -d mostra o motivo de cada erro semântico
+./cminus tests/gcd.cm
+./cminus -d tests/erro_semantico.cm   # -d mostra o motivo de cada erro semântico
 ```
 
 ### Windows (PowerShell / MinGW)
 ```powershell
 mingw32-make
-.\cminus.exe arquivo.cm
-.\cminus.exe -d arquivo.cm   # -d mostra o motivo de cada erro semântico
+.\cminus.exe tests\gcd.cm
+.\cminus.exe -d tests\erro_semantico.cm   # -d mostra o motivo de cada erro semântico
 ```
 
 Para remover os arquivos gerados pela compilação (`.o`, `parser.tab.c`, `parser.tab.h`, `lex.yy.c`, `ast.dot`, `codigo.tac` e executável):
@@ -96,3 +97,16 @@ Em caso de erro, as mensagens seguem o padrão especificado:
 - Número e tipo dos argumentos, incluindo `input()` e `output(int)`.
 - `return` compatível com o tipo da função; função `int` precisa ter ao menos um `return` (não há análise de todos os caminhos).
 - A última declaração deve ser `void main(void)`.
+
+---
+
+## Casos de Teste Disponíveis (`tests/`)
+
+| Arquivo | Descrição |
+| :--- | :--- |
+| `tests/gcd.cm` | Algoritmo de Euclides para MDC (Louden, Apêndice A.3) |
+| `tests/sort.cm` | Ordenação por seleção com vetores e blocos aninhados (Louden, Apêndice A.3) |
+| `tests/erro_lexico.cm` | Teste de detecção de caractere inválido e interrupção imediata |
+| `tests/erro_sintatico.cm` | Teste de detecção de erro sintático e recuperação |
+| `tests/erro_semantico.cm` | Um erro de cada categoria semântica principal |
+| `tests/erro_main.cm` | `main` fora da última posição |
