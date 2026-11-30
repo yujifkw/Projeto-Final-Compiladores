@@ -1,7 +1,0 @@
-/* A ultima declaracao deve ser void main(void) */
-void main(void)
-{
-    output(1);
-}
-
-int depois;
