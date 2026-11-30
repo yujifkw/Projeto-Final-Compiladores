@@ -7,6 +7,7 @@
 #include <string.h>
 
 #include "ast.h"
+#include "codegen.h"
 #include "semantic.h"
 #include "symtab.h"
 
@@ -526,6 +527,22 @@ int main(int argc, char **argv)
 
     if (salvar_ast_dot(raiz_ast, "ast.dot") == 0) {
         printf("\n[Info] Arquivo Graphviz gerado em \"ast.dot\".\n");
+    }
+
+    printf("\n================================================================================\n");
+    printf("                 CODIGO INTERMEDIARIO (TRES ENDERECOS)\n");
+    printf("================================================================================\n");
+    gerar_codigo(raiz_ast, stdout);
+    printf("================================================================================\n");
+
+    /* Mesmo código, agora salvo em arquivo (os contadores t/L recomeçam do zero) */
+    FILE *arq_tac = fopen("codigo.tac", "w");
+    if (arq_tac != NULL) {
+        gerar_codigo(raiz_ast, arq_tac);
+        fclose(arq_tac);
+        printf("\n[Info] Codigo intermediario gerado em \"codigo.tac\".\n");
+    } else {
+        fprintf(stderr, "Nao foi possivel criar \"codigo.tac\".\n");
     }
 
     liberar_tabela_simbolos();
