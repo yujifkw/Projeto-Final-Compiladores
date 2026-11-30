@@ -7,8 +7,6 @@
 #include <string.h>
 
 #include "ast.h"
-#include "codegen.h"
-#include "semantic.h"
 #include "symtab.h"
 
 int yylex(void);
@@ -483,69 +481,3 @@ void yyerror(const char *msg)
            yylloc.first_line);
 }
 
-int main(int argc, char **argv)
-{
-    int resultado;
-    int explicar = (argc == 3 && strcmp(argv[1], "-d") == 0);
-
-    int so_flag = (argc == 2 && strcmp(argv[1], "-d") == 0); /* "-d" sem arquivo */
-
-    if ((argc != 2 && !explicar) || so_flag) {
-        fprintf(stderr, "Uso: %s [-d] arquivo.cm\n", argv[0]);
-        return 1;
-    }
-    const char *caminho = argv[argc - 1];
-    yyin = fopen(caminho, "r");
-    if (yyin == NULL) {
-        fprintf(stderr, "Nao foi possivel abrir \"%s\".\n", caminho);
-        return 1;
-    }
-
-    resultado = yyparse();
-    fclose(yyin);
-
-    if (resultado != 0 || erros_sintaticos > 0) {
-        printf("\nCompilacao interrompida: %d erro(s) sintatico(s).\n", erros_sintaticos);
-        liberar_ast(raiz_ast);
-        return 1;
-    }
-
-    int erros_semanticos = analisar_semantica(raiz_ast, explicar);
-    if (erros_semanticos > 0) {
-        printf("\nCompilacao interrompida: %d erro(s) semantico(s).\n", erros_semanticos);
-        liberar_tabela_simbolos();
-        liberar_ast(raiz_ast);
-        return 1;
-    }
-    imprimir_tabela_simbolos();
-
-    printf("\n================================================================================\n");
-    printf("                     ARVORE SINTATICA ABSTRATA (AST)\n");
-    printf("================================================================================\n");
-    imprimir_ast(raiz_ast, 0);
-    printf("================================================================================\n");
-
-    if (salvar_ast_dot(raiz_ast, "ast.dot") == 0) {
-        printf("\n[Info] Arquivo Graphviz gerado em \"ast.dot\".\n");
-    }
-
-    printf("\n================================================================================\n");
-    printf("                 CODIGO INTERMEDIARIO (TRES ENDERECOS)\n");
-    printf("================================================================================\n");
-    gerar_codigo(raiz_ast, stdout);
-    printf("================================================================================\n");
-
-    /* Mesmo código, agora salvo em arquivo (os contadores t/L recomeçam do zero) */
-    FILE *arq_tac = fopen("codigo.tac", "w");
-    if (arq_tac != NULL) {
-        gerar_codigo(raiz_ast, arq_tac);
-        fclose(arq_tac);
-        printf("\n[Info] Codigo intermediario gerado em \"codigo.tac\".\n");
-    } else {
-        fprintf(stderr, "Nao foi possivel criar \"codigo.tac\".\n");
-    }
-
-    liberar_tabela_simbolos();
-    liberar_ast(raiz_ast);
-    return 0;
-}

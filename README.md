@@ -13,17 +13,19 @@ Compilador desenvolvido em **C** utilizando **Flex** e **Bison** para a linguage
 | **3. Tabela de Símbolos** | Concluído | `symtab.h`, `symtab.c` |
 | **4. Analisador Semântico** | Concluído | `semantic.h`, `semantic.c` |
 | **5. Código Intermediário (3 Endereços)** | Concluído | `codegen.h`, `codegen.c` |
+| **6. Programa principal** | Concluído | `main.c` |
 
 ---
 
 ## Estrutura do Repositório
 
 - `scanner.l` — Analisador léxico em Flex (palavras-chave, identificadores, números com checagem de overflow, operadores, delimitadores e comentários `/* ... */` com detecção de comentário não fechado).
-- `parser.y` — Analisador sintático em Bison com recuperação de erros (`error ;`), construção da AST e função `main`.
+- `parser.y` — Analisador sintático em Bison com recuperação de erros (`error ;`) e construção da AST.
 - `ast.h` / `ast.c` — Estrutura `NoAST`, criação e encadeamento de nós, impressão textual indentada, exportação para Graphviz (`ast.dot`) e liberação de memória.
 - `symtab.h` / `symtab.c` — Tabela de Símbolos com pilha de escopos (`enter_scope` / `leave_scope`), histórico completo para exibição, funções pré-definidas `input()` e `output()` e impressão formatada.
 - `semantic.h` / `semantic.c` — Analisador semântico: percorre a AST uma vez, preenche a Tabela de Símbolos, verifica as regras de escopo e tipos e anota o tipo de cada expressão.
 - `codegen.h` / `codegen.c` — Gerador de código intermediário: lineariza a AST em código de três endereços (temporários `t1, t2...`, rótulos `_L1, _L2...`, `ifFalse`/`goto`, `param`/`call`/`return` e acesso a vetores com deslocamento em bytes).
+- `main.c` — Programa principal: lê os argumentos (`-d` e o arquivo `.cm`), chama o parser, o analisador semântico e o gerador de código, imprime a tabela de símbolos, a AST e o código intermediário e grava `ast.dot` e `codigo.tac`.
 - `Makefile` — Script de compilação compatível com Linux (`make`) e Windows (`mingw32-make` + WinFlexBison).
 - `tests/` — Programas de exemplo e testes em C− (`gcd.cm`, `sort.cm`, `erro_lexico.cm`, `erro_sintatico.cm`, `erro_semantico.cm`, `erro_main.cm`).
 

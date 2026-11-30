@@ -43,6 +43,7 @@ static void erro_lexico(const char *lexema, int linha)
     if (YY_START == INITIAL &&                                                      \
         yytext[0] != ' ' && yytext[0] != '\t' &&                                    \
         yytext[0] != '\r' && yytext[0] != '\n' &&                                   \
+        yytext[0] != '\f' && yytext[0] != '\v' &&                                   \
         strncmp(yytext, "/*", 2) != 0) {                                            \
         strncpy(txt_ultimo_token, yytext, sizeof(txt_ultimo_token) - 1);            \
         txt_ultimo_token[sizeof(txt_ultimo_token) - 1] = '\0';                      \
