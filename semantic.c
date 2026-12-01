@@ -197,6 +197,11 @@ static void analisar_declaracao_var(NoAST *no)
     if (eh_vetor && no->val <= 0)
         erro_semantico(no->nome, no->linha, "tamanho do vetor deve ser positivo");
 
+    if (no->filho[0] != NULL) {
+        TipoDado tipo_init = analisar_expressao(no->filho[0]);
+        exigir_inteiro(no->filho[0], tipo_init);
+    }
+
     declarar(no, eh_vetor ? VAR_VETOR : VARIAVEL, eh_vetor ? no->val : 0);
 }
 

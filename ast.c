@@ -60,6 +60,11 @@ void imprimir_ast(NoAST *raiz, int nivel) {
     case DECL_VAR:
       printf("DeclVar: %s (tipo: %s) [linha %d]\n", no->nome,
              nome_tipo_dado(no->tipo_dado), no->linha);
+      if (no->filho[0] != NULL) {
+        imprimir_indentacao(nivel + 1);
+        printf("Inicializacao:\n");
+        imprimir_ast(no->filho[0], nivel + 2);
+      }
       break;
 
     case DECL_VETOR:
@@ -197,8 +202,12 @@ static int escrever_nos_dot(FILE *fp, NoAST *no, int *contador_id) {
 
   switch (no->tipo_no) {
   case DECL_VAR:
-    snprintf(rotulo, sizeof(rotulo), "DeclVar\\n%s %s",
-             nome_tipo_dado(no->tipo_dado), no->nome);
+    if (no->filho[0] != NULL)
+      snprintf(rotulo, sizeof(rotulo), "DeclVar (=)\\n%s %s",
+               nome_tipo_dado(no->tipo_dado), no->nome);
+    else
+      snprintf(rotulo, sizeof(rotulo), "DeclVar\\n%s %s",
+               nome_tipo_dado(no->tipo_dado), no->nome);
     break;
   case DECL_VETOR:
     snprintf(rotulo, sizeof(rotulo), "DeclVetor\\n%s %s[%d]",

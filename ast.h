@@ -8,7 +8,7 @@
 
 /* Tipos de nós da AST (Declarações, Comandos e Expressões) */
 typedef enum {
-    DECL_VAR,     /* Declaração de variável escalar: int x; */
+    DECL_VAR,     /* Declaração de variável escalar: int x; ou int x = expr; */
     DECL_VETOR,   /* Declaração de vetor: int v[10]; */
     DECL_FUN,     /* Declaração de função: tipo id(params) { ... } */
     PARAM_VAR,    /* Parâmetro escalar: int a */

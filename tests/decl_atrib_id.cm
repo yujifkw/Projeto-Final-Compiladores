@@ -1,0 +1,23 @@
+/* Teste de declaracao com atribuicao e identificadores com digitos e _ */
+
+int taxa_base1 = 2;
+
+int calcular_dobro_mais(int _val1, int offset_2)
+{
+    int res_1 = _val1 * taxa_base1 + offset_2;
+    return res_1;
+}
+
+void main(void)
+{
+    int x_1 = input();
+    int t1 = 10;
+    int total_final = calcular_dobro_mais(x_1, t1);
+
+    if (total_final > 0) {
+        int ajuste_0 = total_final - 1;
+        output(ajuste_0);
+    } else {
+        output(total_final);
+    }
+}

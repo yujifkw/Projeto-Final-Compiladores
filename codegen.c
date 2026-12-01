@@ -12,6 +12,7 @@
  */
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include <stdarg.h>
 
 #include "codegen.h"
@@ -20,6 +21,7 @@
 #define TAM_INT      4  /* bytes ocupados por um inteiro (deslocamento em vetores) */
 
 static FILE *out;          /* arquivo onde o código é escrito */
+static NoAST *raiz_prog;   /* raiz da AST (para evitar colisão com nomes do usuário) */
 static int cont_temp = 0;  /* último temporário criado: t1, t2, ... */
 static int cont_rotulo = 0; /* último rótulo criado: _L1, _L2, ... */
 
@@ -30,16 +32,34 @@ static void gerar_comando(NoAST *no);
 /* Funções auxiliares                                                        */
 /* ------------------------------------------------------------------------- */
 
-/* Escreve o nome de um temporário novo em "nome" (t1, t2, ...) */
-static void novo_temp(char *nome)
+/* Verifica se um identificador com esse nome existe na AST do programa */
+static int id_existe_na_ast(const NoAST *no, const char *nome)
 {
-    snprintf(nome, TAM_OPERANDO, "t%d", ++cont_temp);
+    for (; no != NULL; no = no->prox) {
+        if (no->nome != NULL && strcmp(no->nome, nome) == 0)
+            return 1;
+        for (int i = 0; i < 3; i++) {
+            if (id_existe_na_ast(no->filho[i], nome))
+                return 1;
+        }
+    }
+    return 0;
 }
 
-/* Escreve o nome de um rótulo novo em "nome" (_L1, _L2, ...) */
+/* Escreve o nome de um temporário novo em "nome" (t1, t2, ...) sem colidir com IDs */
+static void novo_temp(char *nome)
+{
+    do {
+        snprintf(nome, TAM_OPERANDO, "t%d", ++cont_temp);
+    } while (id_existe_na_ast(raiz_prog, nome));
+}
+
+/* Escreve o nome de um rótulo novo em "nome" (_L1, _L2, ...) sem colidir com IDs */
 static void novo_rotulo(char *nome)
 {
-    snprintf(nome, TAM_OPERANDO, "_L%d", ++cont_rotulo);
+    do {
+        snprintf(nome, TAM_OPERANDO, "_L%d", ++cont_rotulo);
+    } while (id_existe_na_ast(raiz_prog, nome));
 }
 
 /* Emite uma instrução (indentada), no estilo de printf */
@@ -234,6 +254,18 @@ static void gerar_while(NoAST *no)
     emitir_rotulo(l_fim);
 }
 
+static void gerar_declaracoes_var(NoAST *no)
+{
+    char valor[TAM_OPERANDO];
+
+    for (; no != NULL; no = no->prox) {
+        if (no->tipo_no == DECL_VAR && no->filho[0] != NULL) {
+            gerar_expressao(no->filho[0], valor);
+            emitir("%s = %s", no->nome, valor);
+        }
+    }
+}
+
 static void gerar_comando(NoAST *no)
 {
     char valor[TAM_OPERANDO];
@@ -243,7 +275,8 @@ static void gerar_comando(NoAST *no)
 
     switch (no->tipo_no) {
         case BLOCO:
-            /* Declarações locais não geram instruções; só os comandos */
+            /* Emite eventuais inicializações nas declarações locais e depois os comandos */
+            gerar_declaracoes_var(no->filho[0]);
             gerar_lista_comandos(no->filho[1]);
             break;
 
@@ -293,11 +326,25 @@ static void gerar_funcao(NoAST *no)
 
 void gerar_codigo(NoAST *raiz, FILE *saida)
 {
+    int teve_init_global = 0;
+
     out = saida;
+    raiz_prog = raiz;
     cont_temp = 0;
     cont_rotulo = 0;
 
-    /* Variáveis globais não geram instruções; só as funções */
+    /* Se houver variáveis globais com inicialização, emite antes das funções */
+    for (NoAST *d = raiz; d != NULL; d = d->prox) {
+        if (d->tipo_no == DECL_VAR && d->filho[0] != NULL) {
+            char valor[TAM_OPERANDO];
+            gerar_expressao(d->filho[0], valor);
+            emitir("%s = %s", d->nome, valor);
+            teve_init_global = 1;
+        }
+    }
+    if (teve_init_global)
+        fprintf(out, "\n");
+
     for (NoAST *d = raiz; d != NULL; d = d->prox) {
         if (d->tipo_no == DECL_FUN)
             gerar_funcao(d);

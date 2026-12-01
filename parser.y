@@ -90,13 +90,21 @@ declaracao
         { $$ = $1; }
     ;
 
-// Variável (int x;), vetor (int v[10];) ou declaração com erro, recuperada no ";".
+// Variável (int x; / int x = expr;), vetor (int v[10];) ou declaração com erro, recuperada no ";".
 declaracao_var
     : especificador_tipo ID SEMI
         {
             NoAST *no = criar_no(DECL_VAR, @2.first_line);
             no->tipo_dado = $1;
             no->nome = $2;
+            $$ = no;
+        }
+    | especificador_tipo ID ASSIGN expressao SEMI
+        {
+            NoAST *no = criar_no(DECL_VAR, @2.first_line);
+            no->tipo_dado = $1;
+            no->nome = $2;
+            no->filho[0] = $4;
             $$ = no;
         }
     | especificador_tipo ID LBRACKET NUM RBRACKET SEMI

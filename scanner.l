@@ -106,12 +106,12 @@ static void erro_lexico(const char *lexema, int linha)
                         return NUM;
                     }
 
-[a-zA-Z]+           {
+[0-9]+[a-zA-Z_][a-zA-Z0-9_]*  { erro_lexico(yytext, yylineno); /* numero colado em identificador (ex: 123abc) */ }
+
+[a-zA-Z_][a-zA-Z0-9_]*  {
                         yylval.sval = duplicar_lexema(yytext);
                         return ID;
                     }
-
-[a-zA-Z0-9_]*[0-9_][a-zA-Z0-9_]*  { erro_lexico(yytext, yylineno); /* identificador não pode ter numeros */ }
 
 [ \t\r\n\f\v]+          { /* espaços em branco */ }
 
