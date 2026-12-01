@@ -36,6 +36,7 @@ Compilador desenvolvido em **C** utilizando **Flex** e **Bison** para a linguage
 - **GCC** (suporte a C99)
 - **Flex** e **Bison** (no Windows: **WinFlexBison** e `mingw32-make`)
 - **Make**
+- **Graphviz** *(opcional, para gerar a imagem `ast.png` a partir do `ast.dot`)*
 
 ---
 
@@ -54,6 +55,13 @@ mingw32-make
 .\cminus.exe tests\gcd.cm
 .\cminus.exe -d tests\erro_semantico.cm   # -d mostra o motivo de cada erro semântico
 ```
+
+### Gerar imagem da AST (`ast.png`)
+Após executar o compilador em um arquivo `.cm` válido (o que gera `ast.dot`), use o **Graphviz** para renderizar a árvore em PNG:
+```bash
+dot -Tpng ast.dot -o ast.png
+```
+*(No Windows, caso `dot` não esteja no `PATH`, instale com `winget install Graphviz.Graphviz` e adicione `C:\Program Files\Graphviz\bin` ao `PATH`, ou execute `& "C:\Program Files\Graphviz\bin\dot.exe" -Tpng ast.dot -o ast.png`.)*
 
 Para remover os arquivos gerados pela compilação (`.o`, `parser.tab.c`, `parser.tab.h`, `lex.yy.c`, `ast.dot`, `codigo.tac` e executável):
 ```bash
